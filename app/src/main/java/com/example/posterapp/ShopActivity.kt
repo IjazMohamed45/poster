@@ -33,6 +33,10 @@ class ShopActivity : AppCompatActivity() {
         
         findViewById<View>(R.id.btnHome).setOnClickListener { showCategories() }
         findViewById<View>(R.id.btnCategories).setOnClickListener { showCategories() }
+        findViewById<View>(R.id.btnFavorites).setOnClickListener {
+            val intent = Intent(this, FavoritesActivity::class.java)
+            startActivity(intent)
+        }
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
         
         // Navigation to Cart
@@ -42,13 +46,13 @@ class ShopActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        setupCategories() // Refresh categories from repository
+    }
+
     private fun setupCategories() {
-        val categories = listOf(
-            Category(1, "Abstract Art", "Modern abstract designs and patterns", ""),
-            Category(2, "Minimalist", "Clean and simple designs", ""),
-            Category(3, "Nature & Landscapes", "Beautiful natural scenery", ""),
-            Category(4, "Typography", "Inspirational quotes and text designs", "")
-        )
+        val categories = CategoryRepository.getAllCategories()
 
         val adapter = ShopCategoryAdapter(categories) { category ->
             showPostersForCategory(category)

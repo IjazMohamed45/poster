@@ -2,15 +2,22 @@ package com.example.posterapp
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -22,6 +29,7 @@ class AdminActivity : AppCompatActivity() {
     private lateinit var layoutCategories: View
     private lateinit var layoutPosters: View
     private lateinit var layoutOrders: View
+    private lateinit var progressBar: ProgressBar
     
     private lateinit var menuDashboard: View
     private lateinit var menuCategories: View
@@ -42,19 +50,23 @@ class AdminActivity : AppCompatActivity() {
     private lateinit var rvRecentOrders: RecyclerView
     private lateinit var tvNoOrders: TextView
 
-    private val categoriesList = mutableListOf("Abstract Art", "Minimalist", "Nature & Landscapes")
+    private val categoriesList = mutableListOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_admin)
+
+        val toolbar = findViewById<Toolbar>(R.id.toolbar)
+        setSupportActionBar(toolbar)
 
         // Initialize Layouts
         layoutDashboard = findViewById(R.id.layoutDashboard)
         layoutCategories = findViewById(R.id.layoutCategories)
         layoutPosters = findViewById(R.id.layoutPosters)
         layoutOrders = findViewById(R.id.layoutOrders)
+        progressBar = findViewById(R.id.progressBar)
 
-        // Initialize Menu Items
+        // Initialize Menu Items (Bottom Bar)
         menuDashboard = findViewById(R.id.menuDashboard)
         menuCategories = findViewById(R.id.menuCategories)
         menuPosters = findViewById(R.id.menuPosters)
@@ -71,7 +83,7 @@ class AdminActivity : AppCompatActivity() {
         rvPosters = findViewById(R.id.rvPosters)
         rvOrders = findViewById(R.id.rvOrders)
 
-        setupSidebar()
+        setupBottomBar()
         setupCategoriesList()
         setupPostersList()
         setupOrdersList()
@@ -94,7 +106,31 @@ class AdminActivity : AppCompatActivity() {
         showDashboard()
     }
 
-    private fun setupSidebar() {
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.main_menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_settings -> {
+                startActivity(Intent(this, SettingsActivity::class.java))
+                true
+            }
+            R.id.action_about -> {
+                startActivity(Intent(this, AboutActivity::class.java))
+                true
+            }
+            R.id.action_logout -> {
+                startActivity(Intent(this, MainActivity::class.java))
+                finish()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    private fun setupBottomBar() {
         menuDashboard.setOnClickListener { showDashboard() }
         menuCategories.setOnClickListener { showCategories() }
         menuPosters.setOnClickListener { showPosters() }
@@ -102,29 +138,46 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun showDashboard() {
-        hideAllLayouts()
-        layoutDashboard.visibility = View.VISIBLE
-        updateSidebarUI(menuDashboard)
-        updateDashboardStats()
+        simulateLoading {
+            hideAllLayouts()
+            layoutDashboard.visibility = View.VISIBLE
+            updateBottomBarUI(menuDashboard)
+            updateDashboardStats()
+        }
     }
 
     private fun showCategories() {
-        hideAllLayouts()
-        layoutCategories.visibility = View.VISIBLE
-        updateSidebarUI(menuCategories)
+        simulateLoading {
+            hideAllLayouts()
+            layoutCategories.visibility = View.VISIBLE
+            updateBottomBarUI(menuCategories)
+        }
     }
 
     private fun showPosters() {
-        hideAllLayouts()
-        layoutPosters.visibility = View.VISIBLE
-        updateSidebarUI(menuPosters)
+        simulateLoading {
+            hideAllLayouts()
+            layoutPosters.visibility = View.VISIBLE
+            updateBottomBarUI(menuPosters)
+        }
     }
 
     private fun showOrders() {
-        hideAllLayouts()
-        layoutOrders.visibility = View.VISIBLE
-        updateSidebarUI(menuOrders)
-        refreshOrdersList()
+        simulateLoading {
+            hideAllLayouts()
+            layoutOrders.visibility = View.VISIBLE
+            updateBottomBarUI(menuOrders)
+            refreshOrdersList()
+        }
+    }
+
+    private fun simulateLoading(onDone: () -> Unit) {
+        progressBar.visibility = View.VISIBLE
+        // Simulate a delay for data fetching
+        Handler(Looper.getMainLooper()).postDelayed({
+            progressBar.visibility = View.GONE
+            onDone()
+        }, 800)
     }
 
     private fun hideAllLayouts() {
@@ -134,7 +187,7 @@ class AdminActivity : AppCompatActivity() {
         layoutOrders.visibility = View.GONE
     }
 
-    private fun updateSidebarUI(activeItem: View) {
+    private fun updateBottomBarUI(activeItem: View) {
         val menuItems = listOf(menuDashboard, menuCategories, menuPosters, menuOrders)
         
         for (item in menuItems) {
@@ -144,26 +197,13 @@ class AdminActivity : AppCompatActivity() {
                 R.id.menuPosters -> R.id.ivMenuPosters
                 else -> R.id.ivMenuOrders
             }
-            val tvId = when(item.id) {
-                R.id.menuDashboard -> R.id.tvMenuDashboard
-                R.id.menuCategories -> R.id.tvMenuCategories
-                R.id.menuPosters -> R.id.tvMenuPosters
-                else -> R.id.tvMenuOrders
-            }
             
             val iv = item.findViewById<ImageView>(ivId)
-            val tv = item.findViewById<TextView>(tvId)
 
             if (item == activeItem) {
-                item.setBackgroundResource(R.drawable.sidebar_item_active)
                 iv.setColorFilter(ContextCompat.getColor(this, R.color.purple_primary))
-                tv.setTextColor(ContextCompat.getColor(this, R.color.purple_primary))
-                tv.setTypeface(null, android.graphics.Typeface.BOLD)
             } else {
-                item.background = null
                 iv.setColorFilter(ContextCompat.getColor(this, R.color.text_secondary))
-                tv.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
-                tv.setTypeface(null, android.graphics.Typeface.NORMAL)
             }
         }
     }
@@ -188,13 +228,12 @@ class AdminActivity : AppCompatActivity() {
     }
 
     private fun setupCategoriesList() {
-        val initialCategories = mutableListOf(
-            Category(1, "Abstract Art", "Modern abstract designs and patterns", ""),
-            Category(2, "Minimalist", "Clean and simple designs", ""),
-            Category(3, "Nature & Landscapes", "Beautiful natural scenery", "")
-        )
-        categoryAdapter = CategoryAdapter(initialCategories, {}, {})
-        rvCategories.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        val categories = CategoryRepository.getAllCategories().toMutableList()
+        categoriesList.clear()
+        categoriesList.addAll(categories.map { it.name })
+        
+        categoryAdapter = CategoryAdapter(categories, {}, {})
+        rvCategories.layoutManager = LinearLayoutManager(this)
         rvCategories.adapter = categoryAdapter
     }
 
@@ -206,7 +245,7 @@ class AdminActivity : AppCompatActivity() {
             Poster(4, "Clean Space", "Minimalist", "Minimalist perfection", 27.99, "")
         )
         posterAdapter = PosterAdapter(initialPosters, {}, {})
-        rvPosters.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        rvPosters.layoutManager = LinearLayoutManager(this)
         rvPosters.adapter = posterAdapter
     }
 
@@ -228,11 +267,15 @@ class AdminActivity : AppCompatActivity() {
 
         val etName = dialogView.findViewById<EditText>(R.id.etCategoryName)
         val etDesc = dialogView.findViewById<EditText>(R.id.etDescription)
+        val etImageUrl = dialogView.findViewById<EditText>(R.id.etImageUrl)
         
         dialogView.findViewById<MaterialButton>(R.id.btnAddCategory).setOnClickListener {
             val name = etName.text.toString()
+            val imageUrl = etImageUrl.text.toString()
             if (name.isNotEmpty()) {
-                categoryAdapter.addCategory(Category(System.currentTimeMillis().toInt(), name, etDesc.text.toString(), ""))
+                val newCategory = Category(System.currentTimeMillis().toInt(), name, etDesc.text.toString(), imageUrl)
+                CategoryRepository.addCategory(newCategory)
+                categoryAdapter.addCategory(newCategory)
                 if (!categoriesList.contains(name)) categoriesList.add(name)
                 dialog.dismiss()
             }

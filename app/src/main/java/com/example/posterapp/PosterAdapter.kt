@@ -4,7 +4,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.PopupMenu
 import android.widget.TextView
+import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 
@@ -22,6 +24,7 @@ class PosterAdapter(
         val tvPosterPrice: TextView = view.findViewById(R.id.tvPosterPrice)
         val btnEdit: View = view.findViewById(R.id.btnEditPoster)
         val btnDelete: MaterialCardView = view.findViewById(R.id.btnDeletePoster)
+        val ivMore: ImageView = view.findViewById(R.id.ivMore)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PosterViewHolder {
@@ -41,6 +44,19 @@ class PosterAdapter(
 
         holder.btnEdit.setOnClickListener { onEditClick(poster) }
         holder.btnDelete.setOnClickListener { onDeleteClick(poster) }
+        
+        holder.ivMore.setOnClickListener { view ->
+            val popup = PopupMenu(view.context, view)
+            popup.menu.add("View Details")
+            popup.menu.add("Share Poster")
+            popup.menu.add("Report Issue")
+            
+            popup.setOnMenuItemClickListener { item ->
+                Toast.makeText(view.context, "${item.title} clicked for ${poster.title}", Toast.LENGTH_SHORT).show()
+                true
+            }
+            popup.show()
+        }
     }
 
     override fun getItemCount() = posters.size

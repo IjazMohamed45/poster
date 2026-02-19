@@ -12,86 +12,106 @@
         android:layout_width="match_parent"
         android:layout_height="70dp"
         android:background="@color/white"
-        android:paddingHorizontal="24dp"
+        android:paddingHorizontal="12dp"
         app:layout_constraintTop_toTopOf="parent">
 
         <LinearLayout
+            android:id="@+id/llLogo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/llNav"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintHorizontal_chainStyle="spread_inside">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="PosterShop"
                 android:textColor="@color/purple_primary"
-                android:textSize="22sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Art for Your Space"
+                android:text="Art for Space"
                 android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
+                android:textSize="9sp" />
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/llNav"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
             android:orientation="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/llActions"
+            app:layout_constraintStart_toEndOf="@+id/llLogo"
             app:layout_constraintTop_toTopOf="parent">
 
             <TextView
                 android:id="@+id/btnHome"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="24dp"
+                android:layout_marginEnd="8dp"
+                android:padding="4dp"
                 android:text="Home"
                 android:textColor="@color/purple_primary"
-                android:textSize="15sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnCategories"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:padding="4dp"
                 android:text="Categories"
                 android:textColor="@color/text_secondary"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/btnFavorites"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="4dp"
+                android:text="Favorites"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/llActions"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/llNav"
             app:layout_constraintTop_toTopOf="parent">
 
             <RelativeLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="20dp">
+                android:layout_marginEnd="8dp">
 
                 <ImageView
                     android:id="@+id/ivCart"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:src="@drawable/ic_cart"
                     app:tint="@color/black" />
 
                 <TextView
                     android:id="@+id/tvCartBadge"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
                     android:layout_alignTop="@id/ivCart"
                     android:layout_alignEnd="@id/ivCart"
                     android:layout_marginTop="-4dp"
@@ -100,14 +120,14 @@
                     android:gravity="center"
                     android:text="0"
                     android:textColor="@color/white"
-                    android:textSize="10sp"
+                    android:textSize="9sp"
                     android:visibility="gone" />
             </RelativeLayout>
 
             <ImageView
                 android:id="@+id/btnBack"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:src="@drawable/ic_logout"
                 app:tint="@color/black" />
         </LinearLayout>
@@ -147,7 +167,7 @@
                     android:layout_height="wrap_content"
                     android:text="Browse by Category"
                     android:textColor="@color/black"
-                    android:textSize="32sp"
+                    android:textSize="26sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -156,13 +176,13 @@
                     android:layout_marginTop="8dp"
                     android:text="Find the perfect poster for your style"
                     android:textColor="@color/text_secondary"
-                    android:textSize="16sp" />
+                    android:textSize="14sp" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvShopCategories"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="40dp"
+                    android:layout_marginTop="32dp"
                     android:clipToPadding="false"
                     android:paddingHorizontal="12dp" />
 

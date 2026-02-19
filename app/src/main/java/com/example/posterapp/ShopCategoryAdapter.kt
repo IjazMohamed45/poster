@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 
 class ShopCategoryAdapter(
     private val categories: List<Category>,
@@ -27,7 +28,12 @@ class ShopCategoryAdapter(
         val category = categories[position]
         holder.tvName.text = category.name
         holder.tvDesc.text = category.description
-        holder.ivImage.setImageResource(R.drawable.ic_launcher_background) // Placeholder
+        
+        Glide.with(holder.itemView.context)
+            .load(category.imageUrl)
+            .placeholder(R.drawable.ic_launcher_background)
+            .error(R.drawable.ic_launcher_background)
+            .into(holder.ivImage)
         
         holder.itemView.setOnClickListener { onCategoryClick(category) }
     }
